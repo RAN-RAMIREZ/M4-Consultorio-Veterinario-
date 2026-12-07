@@ -48,6 +48,7 @@ function inicializarPerfil() {
     document.getElementById('panel-busqueda-vet').classList.remove('hidden');
   } else if (['vecino', 'comunitario'].includes(usuario.perfil)) {
     nav.innerHTML = `
+      <a href="citas.html">Mis Citas</a>
       <a href="historial.html" class="active">Historial de Mis Mascotas</a>
       <a href="recetas-vacunas.html">Recetas y Vacunas</a>
       <button id="btn-logout">Cerrar Sesión</button>
@@ -104,7 +105,7 @@ async function cargarMascotasPropias() {
     }
 
     select.innerHTML = '<option value="">-- Selecciona una mascota --</option>' +
-      animales.map(a => `<option value="${a.animalId}">${a.animalId} - ${a.nombre || 'Sin nombre'} (${a.especie})</option>`).join('');
+      animales.map(a => `<option value="${escaparHTML(a.animalId)}">${escaparHTML(a.animalId)} - ${escaparHTML(a.nombre || 'Sin nombre')} (${escaparHTML(a.especie || 'N/A')})</option>`).join('');
 
     select.value = animales[0].animalId;
     await cargarHistorialCompleto(animales[0].animalId);

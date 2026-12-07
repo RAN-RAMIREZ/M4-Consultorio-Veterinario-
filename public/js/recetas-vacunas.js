@@ -11,6 +11,8 @@ try {
     usuario = null;
 }
 
+const userInfo = document.getElementById('user-info');
+const mainNav = document.getElementById('main-nav');
 const seccionVeterinario = document.getElementById('seccion-veterinario');
 const seccionTutor = document.getElementById('seccion-tutor');
 const formReceta = document.getElementById('form-receta');
@@ -25,23 +27,55 @@ const atencionIdUrl = new URLSearchParams(window.location.search).get('atencionI
 
 if (!token || !usuario) {
     window.location.href = 'index.html';
-} else if (usuario.perfil === 'veterinario') {
-    seccionVeterinario.hidden = false;
-    if (atencionIdUrl) {
-        document.getElementById('atencion-id-receta').value = atencionIdUrl;
-        document.getElementById('atencion-id-vacuna').value = atencionIdUrl;
-    }
-    formReceta.addEventListener('submit', registrarReceta);
-    formVacuna.addEventListener('submit', registrarVacuna);
-} else if (['vecino', 'comunitario'].includes(usuario.perfil)) {
-    seccionTutor.hidden = false;
-    selectMascota.addEventListener('change', () => {
-        cargarHistorialMascota(selectMascota.value);
-    });
-    cargarMascotasPropias();
 } else {
-    mensajeAcceso.textContent = 'Tu perfil no tiene permiso para consultar ni registrar recetas o vacunas.';
-    mensajeAcceso.hidden = false;
+    if (userInfo) userInfo.textContent = `${usuario.rut} (${usuario.perfil})`;
+
+    if (usuario.perfil === 'veterinario') {
+        if (mainNav) {
+            mainNav.innerHTML = `
+                <a href="agenda.html">Agenda Diaria</a>
+                <a href="box.html">Box Clínico</a>
+                <a href="historial.html">Historial Clínico</a>
+                <a href="recetas-vacunas.html" class="active">Recetas y Vacunas</a>
+                <button id="btn-logout">Cerrar Sesión</button>
+            `;
+        }
+        seccionVeterinario.hidden = false;
+        if (atencionIdUrl) {
+            document.getElementById('atencion-id-receta').value = atencionIdUrl;
+            document.getElementById('atencion-id-vacuna').value = atencionIdUrl;
+        }
+        formReceta.addEventListener('submit', registrarReceta);
+        formVacuna.addEventListener('submit', registrarVacuna);
+    } else if (['vecino', 'comunitario'].includes(usuario.perfil)) {
+        if (mainNav) {
+            mainNav.innerHTML = `
+                <a href="citas.html">Mis Citas</a>
+                <a href="historial.html">Historial de Mis Mascotas</a>
+                <a href="recetas-vacunas.html" class="active">Recetas y Vacunas</a>
+                <button id="btn-logout">Cerrar Sesión</button>
+            `;
+        }
+        seccionTutor.hidden = false;
+        selectMascota.addEventListener('change', () => {
+            cargarHistorialMascota(selectMascota.value);
+        });
+        cargarMascotasPropias();
+    } else {
+        if (mainNav) {
+            mainNav.innerHTML = `
+                <a href="agenda.html">Agenda Diaria</a>
+                <button id="btn-logout">Cerrar Sesión</button>
+            `;
+        }
+        mensajeAcceso.textContent = 'Tu perfil no tiene permiso para consultar ni registrar recetas o vacunas.';
+        mensajeAcceso.hidden = false;
+    }
+
+    document.getElementById('btn-logout')?.addEventListener('click', () => {
+        localStorage.clear();
+        window.location.href = 'index.html';
+    });
 }
 
 async function leerRespuesta(respuesta) {

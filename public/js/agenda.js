@@ -43,8 +43,27 @@ function verificarSesion() {
     window.location.href = 'index.html';
     return false;
   }
+
   state.usuario = usuario;
   document.getElementById('user-info').textContent = `${usuario.rut} (${usuario.perfil})`;
+
+  const nav = document.getElementById('main-nav');
+  if (usuario.perfil === 'veterinario') {
+    nav.innerHTML = `
+      <a href="agenda.html" class="active">Agenda Diaria</a>
+      <a href="box.html">Box Clínico</a>
+      <a href="historial.html">Historial Clínico</a>
+      <a href="recetas-vacunas.html">Recetas y Vacunas</a>
+      <button id="btn-logout">Cerrar Sesión</button>
+    `;
+  } else {
+    nav.innerHTML = `
+      <a href="agenda.html" class="active">Agenda Diaria</a>
+      <a href="citas.html">Agendar Cita</a>
+      <button id="btn-logout">Cerrar Sesión</button>
+    `;
+  }
+
   return true;
 }
 
@@ -76,7 +95,7 @@ function configurarEventos() {
     }
   });
 
-  document.getElementById('btn-logout').addEventListener('click', () => {
+  document.getElementById('btn-logout')?.addEventListener('click', () => {
     localStorage.clear();
     window.location.href = 'index.html';
   });
@@ -132,16 +151,22 @@ function renderizarTabla(citas) {
     return;
   }
 
+  const esVet = state.usuario.perfil === 'veterinario';
+
   tbody.innerHTML = citas.map(cita => {
     const horaFormateada = new Date(cita.fechaHora).toLocaleTimeString('es-CL', {
       hour: '2-digit',
       minute: '2-digit'
     });
 
+    const celdaAnimal = esVet
+      ? `<a href="historial.html?animalId=${encodeURIComponent(cita.animalId)}">${escaparHTML(cita.animalId)}</a>`
+      : escaparHTML(cita.animalId);
+
     return `
       <tr>
         <td><strong>${horaFormateada}</strong></td>
-        <td><a href="historial.html?animalId=${encodeURIComponent(cita.animalId)}">${escaparHTML(cita.animalId)}</a></td>
+        <td>${celdaAnimal}</td>
         <td>${escaparHTML(cita.tutorRut)}</td>
         <td>${escaparHTML(cita.motivo || 'Consulta general')}</td>
         <td><span class="badge badge-${escaparHTML(cita.estado)}">${escaparHTML(cita.estado.toUpperCase())}</span></td>

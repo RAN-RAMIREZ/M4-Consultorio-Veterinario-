@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultorio Municipal – Gestión de Citas</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Consultorio Veterinario – Citas</h1>
+    <div id="user-info"></div>
+    <nav id="main-nav"></nav>
+  </header>
+
+  <main class="container">
+    <div id="alert-box" class="alert hidden" role="alert"></div>
+    <p id="ok-box" class="card hidden" role="status"></p>
+
+    <section class="card">
+      <h2>Agendar Nueva Cita</h2>
+      <p class="text-muted">Bloques de 30 minutos (:00 o :30). Máximo 2 citas activas por animal y por tutor.</p>
+
+      <form id="form-cita">
+        <div id="campo-select-animal" class="form-group hidden">
+          <label for="select-animal">Mascota registrada *</label>
+          <select id="select-animal">
+            <option value="">Cargando mascotas...</option>
+          </select>
+        </div>
+
+        <div id="campo-animal-manual" class="form-group hidden">
+          <label for="input-animal-id" id="label-animal-manual">ID del animal *</label>
+          <input type="text" id="input-animal-id" placeholder="Ej: SIM-000001" />
+        </div>
+
+        <div id="campo-tutor-rut" class="form-group hidden">
+          <label for="input-tutor-rut">RUT del tutor *</label>
+          <input type="text" id="input-tutor-rut" placeholder="Ej: 11111111-1" />
+        </div>
+
+        <div class="form-group">
+          <label for="select-sede">Sede municipal *</label>
+          <select id="select-sede" required>
+            <option value="SEDE-CENTRO">Sede Centro</option>
+            <option value="SEDE-NORTE">Sede Norte</option>
+            <option value="SEDE-SUR">Sede Sur</option>
+          </select>
+        </div>
+
+        <div class="form-inline">
+          <div class="form-group">
+            <label for="input-fecha">Fecha *</label>
+            <input type="date" id="input-fecha" required />
+          </div>
+
+          <div class="form-group">
+            <label for="select-bloque">Bloque horario *</label>
+            <select id="select-bloque" required></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="input-motivo">Motivo de consulta *</label>
+          <textarea id="input-motivo" rows="2" maxlength="300" placeholder="Ej: Control preventivo, vacunación, revisión..." required></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="btn-agendar" class="btn-primary">Agendar Cita</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="form-inline" style="justify-content: space-between; align-items: center;">
+        <h2 id="titulo-lista-citas">Mis Citas</h2>
+        <div class="form-group">
+          <label for="filtro-estado-citas">Filtrar por estado:</label>
+          <select id="filtro-estado-citas">
+            <option value="">Todos</option>
+            <option value="agendada">Agendada</option>
+            <option value="confirmada">Confirmada</option>
+            <option value="atendida">Atendida</option>
+            <option value="cancelada">Cancelada</option>
+            <option value="ausente">Ausente</option>
+          </select>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Fecha y Hora</th>
+            <th>ID Animal</th>
+            <th>Sede</th>
+            <th>Motivo</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="citas-tbody">
+          <tr><td colspan="6" class="text-center">Cargando citas...</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script type="module" src="js/citas.js"></script>
+</body>
+</html>

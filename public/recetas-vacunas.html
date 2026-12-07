@@ -1,83 +1,104 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recetas y vacunas</title>
-    <link rel="stylesheet" href="css/styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultorio Municipal – Recetas y Vacunas</title>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <header class="topbar">
+    <h1>Consultorio Veterinario – Recetas y Vacunas</h1>
+    <div id="user-info"></div>
+    <nav id="main-nav"></nav>
+  </header>
 
-    <header>
-        <h1>Recetas y vacunas</h1>
-        <a href="historial.html">Volver al historial</a>
-    </header>
+  <main class="container">
+    <section id="seccion-veterinario" class="card" hidden>
+      <h2>Registrar indicaciones médicas</h2>
 
-    <main>
-        <section id="seccion-veterinario" hidden>
-            <h2>Registrar indicaciones médicas</h2>
+      <form id="form-receta">
+        <h3>Nueva receta</h3>
 
-            <form id="form-receta">
-                <h3>Nueva receta</h3>
+        <div class="form-group">
+          <label for="atencion-id-receta">ID de la atención clínica:</label>
+          <input type="text" id="atencion-id-receta" required />
+        </div>
 
-                <label for="atencion-id-receta">ID de la atención clínica:</label>
-                <input type="text" id="atencion-id-receta" required>
+        <div class="form-group">
+          <label for="medicamento">Medicamento:</label>
+          <input type="text" id="medicamento" required />
+        </div>
 
-                <label for="medicamento">Medicamento:</label>
-                <input type="text" id="medicamento" required>
+        <div class="form-group">
+          <label for="dosis">Dosis:</label>
+          <input type="text" id="dosis" required />
+        </div>
 
-                <label for="dosis">Dosis:</label>
-                <input type="text" id="dosis" required>
+        <div class="form-group">
+          <label for="frecuencia">Frecuencia:</label>
+          <input type="text" id="frecuencia" required />
+        </div>
 
-                <label for="frecuencia">Frecuencia:</label>
-                <input type="text" id="frecuencia" required>
+        <div class="form-group">
+          <label for="duracion">Duración:</label>
+          <input type="text" id="duracion" required />
+        </div>
 
-                <label for="duracion">Duración:</label>
-                <input type="text" id="duracion" required>
+        <button type="submit" class="btn-primary">Guardar receta</button>
+      </form>
 
-                <button type="submit">Guardar receta</button>
-            </form>
+      <hr />
 
-            <hr>
+      <form id="form-vacuna">
+        <h3>Registrar vacuna</h3>
 
-            <form id="form-vacuna">
-                <h3>Registrar vacuna</h3>
+        <div class="form-group">
+          <label for="atencion-id-vacuna">ID de la atención clínica:</label>
+          <input type="text" id="atencion-id-vacuna" required />
+        </div>
 
-                <label for="atencion-id-vacuna">ID de la atención clínica:</label>
-                <input type="text" id="atencion-id-vacuna" required>
+        <div class="form-group">
+          <label for="tipo-vacuna">Tipo de vacuna:</label>
+          <input type="text" id="tipo-vacuna" required />
+        </div>
 
-                <label for="tipo-vacuna">Tipo de vacuna:</label>
-                <input type="text" id="tipo-vacuna" required>
+        <div class="form-group">
+          <label for="lote-vacuna">Lote:</label>
+          <input type="text" id="lote-vacuna" required />
+        </div>
 
-                <label for="lote-vacuna">Lote:</label>
-                <input type="text" id="lote-vacuna" required>
+        <div class="form-group">
+          <label for="fecha-aplicacion">Fecha de aplicación:</label>
+          <input type="date" id="fecha-aplicacion" required />
+        </div>
 
-                <label for="fecha-aplicacion">Fecha de aplicación:</label>
-                <input type="date" id="fecha-aplicacion" required>
+        <div class="form-group">
+          <label for="proxima-dosis">Próxima dosis:</label>
+          <input type="date" id="proxima-dosis" />
+        </div>
 
-                <label for="proxima-dosis">Próxima dosis:</label>
-                <input type="date" id="proxima-dosis">
+        <button type="submit" class="btn-primary">Guardar vacuna</button>
+      </form>
 
-                <button type="submit">Guardar vacuna</button>
-            </form>
+      <p id="mensaje-veterinario" role="status" aria-live="polite"></p>
+    </section>
 
-            <p id="mensaje-veterinario" role="status" aria-live="polite"></p>
-        </section>
+    <section id="seccion-tutor" class="card" hidden>
+      <h2>Historial médico de mis mascotas</h2>
+      <div class="form-group">
+        <label for="select-mascota">Selecciona una mascota:</label>
+        <select id="select-mascota">
+          <option value="">Cargando mascotas...</option>
+        </select>
+      </div>
+      <p id="mensaje-tutor" role="status" aria-live="polite"></p>
+      <div id="lista-atenciones" aria-live="polite"></div>
+    </section>
 
-        <section id="seccion-tutor" hidden>
-            <h2>Historial médico de mis mascotas</h2>
-            <label for="select-mascota">Selecciona una mascota:</label>
-            <select id="select-mascota">
-                <option value="">Cargando mascotas...</option>
-            </select>
-            <p id="mensaje-tutor" role="status" aria-live="polite"></p>
-            <div id="lista-atenciones" aria-live="polite"></div>
-        </section>
+    <p id="mensaje-acceso" class="alert" role="alert" hidden></p>
+  </main>
 
-        <p id="mensaje-acceso" role="alert" hidden></p>
-    </main>
-
-    <script type="module" src="js/recetas-vacunas.js"></script>
+  <script type="module" src="js/recetas-vacunas.js"></script>
 </body>
 </html>
