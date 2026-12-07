@@ -10,10 +10,6 @@ const error = (res, status, codigo, mensaje) =>
 
 const textoValido = (valor) => typeof valor === 'string' && valor.trim().length > 0;
 
-router.get('/ping', validarSesion, (req, res) => {
-  res.json({ ok: true, recurso: 'atenciones', usuario: req.usuario.rut });
-});
-
 router.get('/animal/:animalId', validarSesion, permitirPerfiles('veterinario', 'vecino', 'comunitario'), async (req, res) => {
   const animalId = req.params.animalId.trim();
   if (!textoValido(animalId)) {

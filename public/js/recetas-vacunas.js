@@ -1,4 +1,3 @@
-
 const API_CONSULTORIO = '/api/consultorio';
 const API_M1_BASE = localStorage.getItem('M1_URL') || 'https://nucleo-tr.onrender.com/api/registro';
 let solicitudMascota = 0;
@@ -22,10 +21,16 @@ const mensajeAcceso = document.getElementById('mensaje-acceso');
 const selectMascota = document.getElementById('select-mascota');
 const listaAtenciones = document.getElementById('lista-atenciones');
 
+const atencionIdUrl = new URLSearchParams(window.location.search).get('atencionId')?.trim() || '';
+
 if (!token || !usuario) {
     window.location.href = 'index.html';
 } else if (usuario.perfil === 'veterinario') {
     seccionVeterinario.hidden = false;
+    if (atencionIdUrl) {
+        document.getElementById('atencion-id-receta').value = atencionIdUrl;
+        document.getElementById('atencion-id-vacuna').value = atencionIdUrl;
+    }
     formReceta.addEventListener('submit', registrarReceta);
     formVacuna.addEventListener('submit', registrarVacuna);
 } else if (['vecino', 'comunitario'].includes(usuario.perfil)) {
@@ -40,6 +45,12 @@ if (!token || !usuario) {
 }
 
 async function leerRespuesta(respuesta) {
+    if (respuesta.status === 401) {
+        localStorage.clear();
+        window.location.href = 'index.html';
+        throw new Error('Sesión vencida.');
+    }
+
     let resultado;
     try {
         resultado = await respuesta.json();
@@ -97,6 +108,7 @@ async function registrarReceta(evento) {
         await enviarRegistro('recetas', datos);
         mensajeVeterinario.textContent = 'Receta registrada correctamente.';
         formReceta.reset();
+        document.getElementById('atencion-id-receta').value = datos.atencionId;
     } catch (error) {
         mostrarError(mensajeVeterinario, error, 'No se pudo guardar la receta.');
     } finally {
@@ -147,6 +159,7 @@ async function registrarVacuna(evento) {
         await enviarRegistro('vacunas', datos);
         mensajeVeterinario.textContent = 'Vacuna registrada correctamente.';
         formVacuna.reset();
+        document.getElementById('atencion-id-vacuna').value = datos.atencionId;
     } catch (error) {
         mostrarError(mensajeVeterinario, error, 'No se pudo guardar la vacuna.');
     } finally {

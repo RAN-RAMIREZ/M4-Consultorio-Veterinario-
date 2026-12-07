@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const Cita = require('../models/Cita');
 const { validarSesion, permitirPerfiles } = require('../middlewares/auth');
@@ -143,6 +144,10 @@ router.patch('/:id/estado', validarSesion, permitirPerfiles('vecino', 'comunitar
   const { estado } = req.body ?? {};
   if (!esTexto(estado) || !DESTINOS.includes(estado)) {
     return fallar(res, 400, 'ESTADO_INVALIDO', 'Estado debe ser confirmada, cancelada o ausente');
+  }
+
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return fallar(res, 404, 'CITA_NO_ENCONTRADA', 'La cita no existe');
   }
 
   const cita = await Cita.findById(req.params.id);

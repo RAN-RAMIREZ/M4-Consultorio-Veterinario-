@@ -1,9 +1,22 @@
 const API_BASE = '/api/consultorio';
+
+function obtenerFechaChile() {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
+  } catch {
+    const hoy = new Date();
+    const y = hoy.getFullYear();
+    const m = String(hoy.getMonth() + 1).padStart(2, '0');
+    const d = String(hoy.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+}
+
 const state = {
   page: 1,
   limit: 10,
   totalPages: 1,
-  fecha: new Date().toISOString().split('T')[0],
+  fecha: obtenerFechaChile(),
   estado: '',
   usuario: null
 };
@@ -15,7 +28,7 @@ const btnNext = document.getElementById('btn-next');
 const pageIndicator = document.getElementById('page-indicator');
 
 document.addEventListener('DOMContentLoaded', () => {
-  verificarSesion();
+  if (!verificarSesion()) return;
   document.getElementById('filtro-fecha').value = state.fecha;
   configurarEventos();
   cargarAgenda();
@@ -26,11 +39,13 @@ function verificarSesion() {
   const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
 
   if (!token || !usuario || !['funcionario', 'veterinario'].includes(usuario.perfil)) {
+    localStorage.clear();
     window.location.href = 'index.html';
-    return;
+    return false;
   }
   state.usuario = usuario;
   document.getElementById('user-info').textContent = `${usuario.rut} (${usuario.perfil})`;
+  return true;
 }
 
 function configurarEventos() {
@@ -80,13 +95,18 @@ async function cargarAgenda() {
 
   try {
     const res = await fetch(`${API_BASE}/citas?${params.toString()}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` }
     });
+
+    if (res.status === 401) {
+      localStorage.clear();
+      window.location.href = 'index.html';
+      return;
+    }
 
     const payload = await res.json();
 
     if (!res.ok) {
-      if (res.status === 401) window.location.href = 'index.html';
       mostrarAlerta(payload.error?.mensaje || 'Error al cargar la agenda.');
       return;
     }
@@ -101,7 +121,7 @@ async function cargarAgenda() {
 
     renderizarTabla(citas);
     actualizarPaginacion(pag);
-  } catch (err) {
+  } catch {
     mostrarAlerta('Error de conexión con el servidor del consultorio.');
   }
 }
@@ -121,10 +141,10 @@ function renderizarTabla(citas) {
     return `
       <tr>
         <td><strong>${horaFormateada}</strong></td>
-        <td><a href="historial.html?animalId=${encodeURIComponent(cita.animalId)}">${cita.animalId}</a></td>
-        <td>${cita.tutorRut}</td>
+        <td><a href="historial.html?animalId=${encodeURIComponent(cita.animalId)}">${escaparHTML(cita.animalId)}</a></td>
+        <td>${escaparHTML(cita.tutorRut)}</td>
         <td>${escaparHTML(cita.motivo || 'Consulta general')}</td>
-        <td><span class="badge badge-${cita.estado}">${cita.estado.toUpperCase()}</span></td>
+        <td><span class="badge badge-${escaparHTML(cita.estado)}">${escaparHTML(cita.estado.toUpperCase())}</span></td>
         <td class="actions-cell">${generarBotonesEstado(cita)}</td>
       </tr>
     `;
@@ -167,10 +187,16 @@ window.cambiarEstado = async function(citaId, nuevoEstado) {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
+        Authorization: `Bearer ${token}`
       },
       body: JSON.stringify({ estado: nuevoEstado })
     });
+
+    if (res.status === 401) {
+      localStorage.clear();
+      window.location.href = 'index.html';
+      return;
+    }
 
     const data = await res.json();
 
@@ -180,7 +206,7 @@ window.cambiarEstado = async function(citaId, nuevoEstado) {
     }
 
     cargarAgenda();
-  } catch (err) {
+  } catch {
     mostrarAlerta('No se pudo actualizar el estado de la cita.');
   }
 };
@@ -203,6 +229,6 @@ function ocultarAlerta() {
 
 function escaparHTML(str) {
   const div = document.createElement('div');
-  div.textContent = str;
+  div.textContent = str ?? '';
   return div.innerHTML;
 }

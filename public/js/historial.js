@@ -13,15 +13,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const urlParams = new URLSearchParams(window.location.search);
   const paramAnimalId = urlParams.get('animalId');
-  const paramCitaId = urlParams.get('citaId');
 
   if (currentUser.perfil === 'veterinario') {
     if (paramAnimalId) {
       document.getElementById('input-animal-id').value = paramAnimalId;
       await cargarHistorialCompleto(paramAnimalId);
-      if (paramCitaId) {
-        abrirFormularioAtencion(paramCitaId);
-      }
     }
   } else {
     await cargarMascotasPropias();
@@ -44,13 +40,16 @@ function inicializarPerfil() {
   if (usuario.perfil === 'veterinario') {
     nav.innerHTML = `
       <a href="agenda.html">Agenda Diaria</a>
+      <a href="box.html">Box Clínico</a>
       <a href="historial.html" class="active">Historial Clínico</a>
+      <a href="recetas-vacunas.html">Recetas y Vacunas</a>
       <button id="btn-logout">Cerrar Sesión</button>
     `;
     document.getElementById('panel-busqueda-vet').classList.remove('hidden');
   } else if (['vecino', 'comunitario'].includes(usuario.perfil)) {
     nav.innerHTML = `
       <a href="historial.html" class="active">Historial de Mis Mascotas</a>
+      <a href="recetas-vacunas.html">Recetas y Vacunas</a>
       <button id="btn-logout">Cerrar Sesión</button>
     `;
     document.getElementById('panel-mis-mascotas').classList.remove('hidden');
@@ -74,14 +73,8 @@ function configurarEventos() {
   });
 
   document.getElementById('btn-nueva-atencion')?.addEventListener('click', () => {
-    abrirFormularioAtencion('');
+    window.location.href = 'box.html';
   });
-
-  document.getElementById('btn-cancelar-atencion')?.addEventListener('click', () => {
-    document.getElementById('form-atencion-container').classList.add('hidden');
-  });
-
-  document.getElementById('form-nueva-atencion')?.addEventListener('submit', guardarNuevaAtencion);
 
   document.getElementById('select-mis-mascotas')?.addEventListener('change', (e) => {
     const animalId = e.target.value;
@@ -115,7 +108,7 @@ async function cargarMascotasPropias() {
 
     select.value = animales[0].animalId;
     await cargarHistorialCompleto(animales[0].animalId);
-  } catch (err) {
+  } catch {
     mostrarAlerta('Error al consultar tus mascotas registradas.');
   }
 }
@@ -155,6 +148,12 @@ async function cargarHistorialCompleto(animalId) {
       headers: { Authorization: `Bearer ${token}` }
     });
 
+    if (resM4.status === 401) {
+      localStorage.clear();
+      window.location.href = 'index.html';
+      return;
+    }
+
     const payload = await resM4.json();
 
     if (!resM4.ok) {
@@ -164,7 +163,7 @@ async function cargarHistorialCompleto(animalId) {
 
     const atenciones = payload.datos || [];
     renderizarTimeline(atenciones);
-  } catch (err) {
+  } catch {
     mostrarAlerta('Error de red al recuperar el historial clínico.');
   }
 }
@@ -230,7 +229,6 @@ function renderizarTimeline(atenciones) {
           ${at.obsEsterilizacion ? `<p class="tag-esterilizacion"><strong>Esterilización:</strong> ${escaparHTML(at.obsEsterilizacion)}</p>` : ''}
         </div>
 
-        <!-- Notas Complementarias (Inmutabilidad RN-06) -->
         ${notas.length > 0 ? `
           <div class="notas-complementarias">
             <h4>Notas Complementarias (Anexos inmutables)</h4>
@@ -245,7 +243,6 @@ function renderizarTimeline(atenciones) {
           </div>
         ` : ''}
 
-        <!-- Solo el veterinario puede anexar una NotaComplementaria a una atención sellada -->
         ${esVet ? `
           <div class="add-nota-box">
             <input type="text" id="nota-input-${at._id || at.atencionId}" placeholder="Agregar nota complementaria firmada (RN-06)..." />
@@ -255,51 +252,6 @@ function renderizarTimeline(atenciones) {
       </article>
     `;
   }).join('');
-}
-
-function abrirFormularioAtencion(citaId) {
-  document.getElementById('atencion-cita-id').value = citaId;
-  document.getElementById('form-atencion-container').classList.remove('hidden');
-}
-
-async function guardarNuevaAtencion(e) {
-  e.preventDefault();
-  ocultarAlerta();
-  const token = localStorage.getItem('token');
-
-  const body = {
-    animalId: currentAnimalId,
-    citaId: document.getElementById('atencion-cita-id').value || undefined,
-    anamnesis: document.getElementById('anamnesis').value.trim(),
-    diagnostico: document.getElementById('diagnostico').value.trim(),
-    receta: document.getElementById('receta').value.trim() || null,
-    vacuna: document.getElementById('vacuna').value.trim() || null,
-    recomiendaEsterilizacion: document.getElementById('recomienda-esterilizacion').checked
-  };
-
-  try {
-    const res = await fetch(`${API_CONSULTORIO}/atenciones`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify(body)
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      mostrarAlerta(`[${data.error?.codigo || res.status}] ${data.error?.mensaje || 'Error al sellar la atención.'}`);
-      return;
-    }
-
-    document.getElementById('form-nueva-atencion').reset();
-    document.getElementById('form-atencion-container').classList.add('hidden');
-    await cargarHistorialCompleto(currentAnimalId);
-  } catch (err) {
-    mostrarAlerta('Error de conexión al registrar la atención clínica.');
-  }
 }
 
 window.agregarNotaComplementaria = async function(atencionId) {
@@ -320,6 +272,12 @@ window.agregarNotaComplementaria = async function(atencionId) {
       body: JSON.stringify({ texto })
     });
 
+    if (res.status === 401) {
+      localStorage.clear();
+      window.location.href = 'index.html';
+      return;
+    }
+
     const data = await res.json();
 
     if (!res.ok) {
@@ -328,7 +286,7 @@ window.agregarNotaComplementaria = async function(atencionId) {
     }
 
     await cargarHistorialCompleto(currentAnimalId);
-  } catch (err) {
+  } catch {
     mostrarAlerta('Error de red al guardar la nota complementaria.');
   }
 };
