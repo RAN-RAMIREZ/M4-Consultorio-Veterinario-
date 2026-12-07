@@ -68,7 +68,6 @@ function configurarEventos() {
     window.location.href = 'index.html';
   });
 
- 
   document.getElementById('btn-buscar-animal')?.addEventListener('click', () => {
     const id = document.getElementById('input-animal-id').value.trim();
     if (id) cargarHistorialCompleto(id);
@@ -84,13 +83,11 @@ function configurarEventos() {
 
   document.getElementById('form-nueva-atencion')?.addEventListener('submit', guardarNuevaAtencion);
 
- 
   document.getElementById('select-mis-mascotas')?.addEventListener('change', (e) => {
     const animalId = e.target.value;
     if (animalId) cargarHistorialCompleto(animalId);
   });
 }
-
 
 async function cargarMascotasPropias() {
   const token = localStorage.getItem('token');
@@ -98,10 +95,10 @@ async function cargarMascotasPropias() {
 
   try {
     const res = await fetch(`${API_M1_BASE}/animales?tutorRut=${encodeURIComponent(currentUser.rut)}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` }
     });
 
-   if (!res.ok) {
+    if (!res.ok) {
       mostrarAlerta('No se pudieron obtener tus mascotas desde el Registro Municipal.');
       return;
     }
@@ -116,14 +113,12 @@ async function cargarMascotasPropias() {
     select.innerHTML = '<option value="">-- Selecciona una mascota --</option>' +
       animales.map(a => `<option value="${a.animalId}">${a.animalId} - ${a.nombre || 'Sin nombre'} (${a.especie})</option>`).join('');
 
-
     select.value = animales[0].animalId;
     await cargarHistorialCompleto(animales[0].animalId);
   } catch (err) {
     mostrarAlerta('Error al consultar tus mascotas registradas.');
   }
 }
-
 
 async function cargarHistorialCompleto(animalId) {
   ocultarAlerta();
@@ -132,7 +127,7 @@ async function cargarHistorialCompleto(animalId) {
 
   try {
     const resM1 = await fetch(`${API_M1_BASE}/animales/${encodeURIComponent(animalId)}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` }
     });
 
     if (!resM1.ok) {
@@ -143,7 +138,11 @@ async function cargarHistorialCompleto(animalId) {
     const animal = await resM1.json();
 
     if (currentUser.perfil !== 'veterinario') {
-      const esPropio = animal.tutorRut === currentUser.rut || animal.responsableRut === currentUser.rut;
+      const esPropio =
+        animal.tutorRut === currentUser.rut ||
+        animal.responsableRut === currentUser.rut ||
+        animal.tutor?.rut === currentUser.rut;
+
       if (!esPropio) {
         mostrarAlerta('Acceso denegado (RN-05): Solo puedes consultar el historial de tus propias mascotas.');
         return;
@@ -152,9 +151,8 @@ async function cargarHistorialCompleto(animalId) {
 
     renderizarEncabezadoAnimal(animal);
 
-
     const resM4 = await fetch(`${API_CONSULTORIO}/historial/${encodeURIComponent(animalId)}`, {
-    headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` }
     });
 
     const payload = await resM4.json();
@@ -177,7 +175,6 @@ function renderizarEncabezadoAnimal(animal) {
   document.getElementById('animal-detalle').textContent =
     `Especie: ${animal.especie || 'N/A'} | Microchip: ${animal.microchip || 'Sin chip'} | Estado M1: ${animal.estado}`;
 
- 
   const btnNueva = document.getElementById('btn-nueva-atencion');
   if (currentUser.perfil === 'veterinario' && animal.estado !== 'fallecido') {
     btnNueva.classList.remove('hidden');
@@ -185,7 +182,6 @@ function renderizarEncabezadoAnimal(animal) {
     btnNueva.classList.add('hidden');
   }
 }
-
 
 function renderizarTimeline(atenciones) {
   document.getElementById('timeline-section').classList.remove('hidden');
@@ -200,12 +196,14 @@ function renderizarTimeline(atenciones) {
   timelineContainer.innerHTML = atenciones.map(at => {
     const fecha = new Date(at.fechaHora).toLocaleString('es-CL');
     const notas = at.notasComplementarias || [];
+    const recetas = at.recetas || [];
+    const vacunas = at.vacunas || [];
 
     return `
       <article class="timeline-item card">
         <header class="timeline-header">
           <span class="fecha-badge">${fecha}</span>
-          <span class="vet-badge">Atendido por Vet. RUT: ${at.veterinarioRut}</span>
+          <span class="vet-badge">Atendido por Vet. RUT: ${escaparHTML(at.veterinarioRut)}</span>
           ${esVet ? `<span class="badge badge-sellada">FICHA SELLADA (RN-06)</span>` : ''}
         </header>
 
@@ -213,8 +211,22 @@ function renderizarTimeline(atenciones) {
           <p><strong>Diagnóstico:</strong> ${escaparHTML(at.diagnostico)}</p>
           <p><strong>Motivo:</strong> ${escaparHTML(at.motivoConsulta)}</p>
           ${esVet ? `<p><strong>Examen físico:</strong> ${escaparHTML(at.examenFisico)}</p>` : ''}
-          ${at.receta ? `<div class="receta-box"><strong>Prescripción Digital (RN-07):</strong> ${escaparHTML(at.receta)}</div>` : ''}
-          ${at.vacuna ? `<p><strong>Vacuna Administrada:</strong> ${escaparHTML(at.vacuna)}</p>` : ''}
+          ${recetas.length > 0 ? `
+            <div class="receta-box">
+              <strong>Prescripciones Digitales (RN-07):</strong>
+              <ul>
+                ${recetas.map(r => `<li>${escaparHTML(r.medicamento)} — ${escaparHTML(r.dosis)}, ${escaparHTML(r.frecuencia)} (${escaparHTML(r.duracion)})</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+          ${vacunas.length > 0 ? `
+            <div class="vacuna-box">
+              <strong>Vacunas Administradas:</strong>
+              <ul>
+                ${vacunas.map(v => `<li>${escaparHTML(v.tipo)} (Lote: ${escaparHTML(v.lote)}) — Aplicada: ${new Date(v.fechaAplicacion).toLocaleDateString('es-CL')}${v.proximaDosis ? ` | Próxima: ${new Date(v.proximaDosis).toLocaleDateString('es-CL')}` : ''}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
           ${at.obsEsterilizacion ? `<p class="tag-esterilizacion"><strong>Esterilización:</strong> ${escaparHTML(at.obsEsterilizacion)}</p>` : ''}
         </div>
 
@@ -225,7 +237,7 @@ function renderizarTimeline(atenciones) {
             <ul>
               ${notas.map(n => `
                 <li>
-                  <small>${new Date(n.fechaHora).toLocaleString('es-CL')} – Vet. ${n.veterinarioRut}:</small>
+                  <small>${new Date(n.fechaHora).toLocaleString('es-CL')} – Vet. ${escaparHTML(n.veterinarioRut)}:</small>
                   <p>${escaparHTML(n.texto)}</p>
                 </li>
               `).join('')}
@@ -270,7 +282,7 @@ async function guardarNuevaAtencion(e) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
+        Authorization: `Bearer ${token}`
       },
       body: JSON.stringify(body)
     });
@@ -290,7 +302,6 @@ async function guardarNuevaAtencion(e) {
   }
 }
 
-
 window.agregarNotaComplementaria = async function(atencionId) {
   ocultarAlerta();
   const input = document.getElementById(`nota-input-${atencionId}`);
@@ -304,7 +315,7 @@ window.agregarNotaComplementaria = async function(atencionId) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
+        Authorization: `Bearer ${token}`
       },
       body: JSON.stringify({ texto })
     });
@@ -333,6 +344,6 @@ function ocultarAlerta() {
 
 function escaparHTML(str) {
   const div = document.createElement('div');
-  div.textContent = str;
+  div.textContent = str ?? '';
   return div.innerHTML;
 }

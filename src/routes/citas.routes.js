@@ -50,11 +50,16 @@ router.get('/', validarSesion, permitirPerfiles('vecino', 'comunitario', ...STAF
   if (esTexto(req.query.animalId)) filtro.animalId = req.query.animalId.trim();
 
   if (esTexto(req.query.fecha)) {
-    const inicio = new Date(`${req.query.fecha.trim()}T00:00:00.000Z`);
-    const fin = new Date(`${req.query.fecha.trim()}T23:59:59.999Z`);
-    if (!Number.isNaN(inicio.getTime())) {
-      filtro.fechaHora = { $gte: inicio, $lte: fin };
+    const fechaStr = req.query.fecha.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaStr)) {
+      return fallar(res, 400, 'FECHA_INVALIDA', 'fecha debe tener formato YYYY-MM-DD');
     }
+    const inicio = new Date(`${fechaStr}T00:00:00.000Z`);
+    const fin = new Date(`${fechaStr}T23:59:59.999Z`);
+    if (Number.isNaN(inicio.getTime()) || !inicio.toISOString().startsWith(fechaStr)) {
+      return fallar(res, 400, 'FECHA_INVALIDA', 'fecha no es válida');
+    }
+    filtro.fechaHora = { $gte: inicio, $lte: fin };
   }
 
   const [total, datos] = await Promise.all([
@@ -72,6 +77,7 @@ router.get('/', validarSesion, permitirPerfiles('vecino', 'comunitario', ...STAF
     datos
   });
 });
+
 // POST /api/consultorio/citas
 router.post('/', validarSesion, permitirPerfiles('vecino', 'comunitario', 'funcionario'), async (req, res) => {
   const { animalId, sedeId, fechaHora, motivo, tutorRut } = req.body;
