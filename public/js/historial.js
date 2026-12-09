@@ -21,6 +21,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   } else {
     await cargarMascotasPropias();
+    if (currentUser.perfil === 'comunitario' && paramAnimalId) {
+      document.getElementById('input-animal-id').value = paramAnimalId;
+      await cargarHistorialCompleto(paramAnimalId);
+    }
   }
 });
 
@@ -54,6 +58,9 @@ function inicializarPerfil() {
       <button id="btn-logout">Cerrar Sesión</button>
     `;
     document.getElementById('panel-mis-mascotas').classList.remove('hidden');
+    if (usuario.perfil === 'comunitario') {
+      document.getElementById('panel-busqueda-vet').classList.remove('hidden');
+    }
   } else {
     window.location.href = 'agenda.html';
     return false;
@@ -81,6 +88,12 @@ function configurarEventos() {
     const animalId = e.target.value;
     if (animalId) cargarHistorialCompleto(animalId);
   });
+}
+
+function limpiarVistaHistorial() {
+  document.getElementById('ficha-animal-header')?.classList.add('hidden');
+  document.getElementById('timeline-section')?.classList.add('hidden');
+  if (timelineContainer) timelineContainer.innerHTML = '';
 }
 
 async function cargarMascotasPropias() {
@@ -116,6 +129,7 @@ async function cargarMascotasPropias() {
 
 async function cargarHistorialCompleto(animalId) {
   ocultarAlerta();
+  limpiarVistaHistorial();
   const token = localStorage.getItem('token');
   currentAnimalId = animalId;
 
@@ -131,7 +145,7 @@ async function cargarHistorialCompleto(animalId) {
 
     const animal = await resM1.json();
 
-    if (currentUser.perfil !== 'veterinario') {
+    if (currentUser.perfil === 'vecino') {
       const esPropio =
         animal.tutorRut === currentUser.rut ||
         animal.responsableRut === currentUser.rut ||
@@ -223,7 +237,7 @@ function renderizarTimeline(atenciones) {
             <div class="vacuna-box">
               <strong>Vacunas Administradas:</strong>
               <ul>
-                ${vacunas.map(v => `<li>${escaparHTML(v.tipo)} (Lote: ${escaparHTML(v.lote)}) — Aplicada: ${new Date(v.fechaAplicacion).toLocaleDateString('es-CL')}${v.proximaDosis ? ` | Próxima: ${new Date(v.proximaDosis).toLocaleDateString('es-CL')}` : ''}</li>`).join('')}
+                ${vacunas.map(v => `<li>${escaparHTML(v.tipo)} (Lote: ${escaparHTML(v.lote)}) — Aplicada: ${formatearFechaUTC(v.fechaAplicacion)}${v.proximaDosis ? ` | Próxima: ${formatearFechaUTC(v.proximaDosis)}` : ''}</li>`).join('')}
               </ul>
             </div>
           ` : ''}
@@ -305,4 +319,10 @@ function escaparHTML(str) {
   const div = document.createElement('div');
   div.textContent = str ?? '';
   return div.innerHTML;
+}
+
+function formatearFechaUTC(fechaIso) {
+  if (!fechaIso) return 'No registrada';
+  const [anio, mes, dia] = String(fechaIso).slice(0, 10).split('-');
+  return `${dia}-${mes}-${anio}`;
 }

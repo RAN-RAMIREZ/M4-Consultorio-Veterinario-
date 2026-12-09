@@ -57,6 +57,9 @@ if (!token || !usuario) {
             `;
         }
         seccionTutor.hidden = false;
+        if (usuario.perfil === 'comunitario') {
+            configurarBusquedaComunitario();
+        }
         selectMascota.addEventListener('change', () => {
             cargarHistorialMascota(selectMascota.value);
         });
@@ -75,6 +78,33 @@ if (!token || !usuario) {
     document.getElementById('btn-logout')?.addEventListener('click', () => {
         localStorage.clear();
         window.location.href = 'index.html';
+    });
+}
+
+function configurarBusquedaComunitario() {
+    const bloqueExistente = document.getElementById('bloque-animal-comunitario');
+    if (bloqueExistente) {
+        bloqueExistente.hidden = false;
+        bloqueExistente.style.display = 'block';
+    } else if (seccionTutor) {
+        const contenedor = document.createElement('div');
+        contenedor.id = 'bloque-animal-comunitario';
+        contenedor.innerHTML = `
+            <label for="input-animal-comunitario">ID de animal comunitario:</label>
+            <input type="text" id="input-animal-comunitario" placeholder="Ej: SIM-000006" />
+            <button type="button" id="btn-buscar-comunitario">Consultar Animal Comunitario</button>
+        `;
+        seccionTutor.insertBefore(contenedor, selectMascota?.parentElement || seccionTutor.firstChild);
+    }
+
+    document.getElementById('btn-buscar-comunitario')?.addEventListener('click', () => {
+        const animalId = document.getElementById('input-animal-comunitario')?.value.trim().toUpperCase();
+        if (!animalId) {
+            mensajeTutor.textContent = 'Ingresa un ID de animal comunitario (por ejemplo, SIM-000006).';
+            return;
+        }
+        if (selectMascota) selectMascota.value = '';
+        cargarHistorialMascota(animalId);
     });
 }
 
@@ -239,7 +269,9 @@ async function cargarMascotasPropias() {
 
         mensajeTutor.textContent = mascotasValidas.length
             ? 'Selecciona una mascota para consultar sus atenciones.'
-            : 'No se encontraron mascotas asociadas a tu RUT.';
+            : (usuario.perfil === 'comunitario'
+                ? 'Selecciona una mascota propia o ingresa un ID de animal comunitario (ej. SIM-000006).'
+                : 'No se encontraron mascotas asociadas a tu RUT.');
     } catch (error) {
         mostrarError(mensajeTutor, error, 'No se pudieron cargar tus mascotas.');
         selectMascota.replaceChildren();
