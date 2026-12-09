@@ -19,7 +19,7 @@ Módulo de atención clínica veterinaria y gestión de citas del **Sistema Muni
 1. Clonar el repositorio e instalar dependencias:
 
 ```bash
-git clone [https://github.com/RAN-RAMIREZ/M4-Consultorio-Veterinario-](https://github.com/RAN-RAMIREZ/M4-Consultorio-Veterinario-)
+git clone https://github.com/RAN-RAMIREZ/M4-Consultorio-Veterinario-
 cd M4-Consultorio-Veterinario-
 npm install
 ```
@@ -29,7 +29,7 @@ npm install
 ```env
 PORT=3000
 MONGODB_URI=<uri_de_mongodb_atlas>
-NUCLEO_URL=[https://nucleo-tr.onrender.com](https://nucleo-tr.onrender.com)
+NUCLEO_URL=https://nucleo-tr.onrender.com
 ```
 
 3. Iniciar el servidor:
