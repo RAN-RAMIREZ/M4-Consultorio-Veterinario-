@@ -5,8 +5,10 @@ Módulo de atención clínica veterinaria y gestión de citas del **Sistema Muni
 - **URL de despliegue (Render):** https://m4-consultorio-veterinario.onrender.com
 - **Repositorio (GitHub):** https://github.com/RAN-RAMIREZ/M4-Consultorio-Veterinario-
 - **Rama principal:** `main`
-- **Último commit de código auditado:** `f061a18` (verificar commit definitivo de cierre con `git rev-parse HEAD`)
-- **Equipo de cierre ES4 (50% / 50%):** Ranses Rafael Encarnación Ramírez, Ignacio Torres
+- **SHA del commit de la demo:** `32a8debd0b06ae780704f3ecdfc207459158d8ee`
+- **Video demo (acceso público sin permisos):** https://drive.google.com/file/d/12don72zMbY-fLfbk9IKMqHZ6DWWXQYoX/view?usp=sharing
+- **Sección y grupo:** `FB50-C1`
+- **Equipo de cierre ES4:** Ranses Rafael Encarnación Ramírez (`RAN-RAMIREZ`), Ignacio Torres
 
 ## Stack tecnológico
 
@@ -28,7 +30,7 @@ npm install
 
 ```env
 PORT=3000
-MONGODB_URI=<uri_de_mongodb_atlas>
+MONGO_URI=mongodb+srv://<usuario>:<password>@cluster.mongodb.net/tr_consultorio
 NUCLEO_URL=https://nucleo-tr.onrender.com
 ```
 
@@ -42,7 +44,7 @@ npm start
 
 ## Usuarios de prueba del Núcleo
 
-Usar la clave de prueba publicada por el Núcleo.
+Clave de prueba para todos los usuarios seed del Núcleo: **`tenencia2026`**.
 
 | Perfil | RUT de prueba | Alcance en M4 |
 | :--- | :--- | :--- |
@@ -56,7 +58,7 @@ Usar la clave de prueba publicada por el Núcleo.
 | ID | Historia | Responsable | Estado | Ruta o pantalla |
 | :--- | :--- | :--- | :--- | :--- |
 | HU-01 | Como veterinario quiero registrar y sellar la atención clínica de una cita confirmada para dejar un respaldo clínico íntegro y trazable de la consulta | Ignacio Torres | funciona | `POST /api/consultorio/atenciones` (`box.html`) |
-| HU-02 | Como veterinario quiero anexar notas complementarias fechadas y firmadas a una ficha ya sellada para agregar antecedentes posteriores sin alterar el registro original | Ignacio Torres | funciona | `POST /api/consultorio/atenciones/:id/notas` (`box.html`) |
+| HU-02 | Como veterinario quiero anexar notas complementarias fechadas y firmadas a una ficha ya sellada para agregar antecedentes posteriores sin alterar el registro original | Ignacio Torres | funciona | `POST /api/consultorio/atenciones/:id/notas` (`box.html`, `historial.html`) |
 | HU-03 | Como vecino o comunitario quiero consultar el historial clínico de mis mascotas para conocer sus atenciones, diagnósticos y controles previos | RAN-RAMIREZ | funciona | `GET /api/consultorio/historial/:animalId` (`historial.html`) |
 | HU-04 | Como veterinario quiero registrar prescripciones digitales (recetas) para indicar tratamientos y dosis de forma estructurada | Ignacio Torres | funciona | `POST /api/consultorio/recetas` (`recetas-vacunas.html`) |
 | HU-05 | Como veterinario quiero registrar vacunas administradas (tipo, lote, fecha y próxima dosis) para mantener al día el control sanitario del animal | Ignacio Torres | funciona | `POST /api/consultorio/vacunas` (`recetas-vacunas.html`) |
